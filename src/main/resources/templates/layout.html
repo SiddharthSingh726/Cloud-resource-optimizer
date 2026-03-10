@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE - Cloud Resource Optimizer">Cloud Resource Optimizer</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.5.1/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/css/custom.css}">
+</head>
+<body>
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" th:href="@{/}">
+                <i class="fas fa-cloud me-2"></i>Cloud Resource Optimizer
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="badge bg-info me-3" th:text="'Mode: ' + ${@appConfig.getMode()}" id="appMode">Mode: demo</span>
+                <button class="btn btn-outline-success btn-sm" id="triggerScanBtn" onclick="triggerScan()">
+                    <i class="fas fa-sync-alt me-1"></i>Run Scan
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid" style="margin-top:56px;">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-none d-md-block sidebar bg-light">
+                <div class="sidebar-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${requestURI == '/'} ? 'active'" th:href="@{/}">
+                                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${requestURI != null && requestURI.startsWith('/recommendations')} ? 'active'" th:href="@{/recommendations}">
+                                <i class="fas fa-lightbulb me-2"></i>Recommendations
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${requestURI != null && requestURI.startsWith('/resources')} ? 'active'" th:href="@{/resources}">
+                                <i class="fas fa-server me-2"></i>Resources
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${requestURI != null && requestURI.startsWith('/accounts')} ? 'active'" th:href="@{/accounts}">
+                                <i class="fas fa-key me-2"></i>Cloud Accounts
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${requestURI != null && requestURI.startsWith('/scans')} ? 'active'" th:href="@{/scans}">
+                                <i class="fas fa-history me-2"></i>Scan History
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${requestURI != null && requestURI.startsWith('/settings')} ? 'active'" th:href="@{/settings}">
+                                <i class="fas fa-cog me-2"></i>Settings
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-10 ms-sm-auto px-4 py-3">
+                <!-- Flash messages -->
+                <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${message}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div layout:fragment="content">
+                    <!-- Page content goes here -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/webjars/chart.js/4.4.1/dist/chart.umd.js}"></script>
+    <script th:src="@{/js/dashboard.js}"></script>
+    <script layout:fragment="scripts"></script>
+</body>
+</html>

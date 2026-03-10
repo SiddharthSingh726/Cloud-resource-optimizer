@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Settings</title></head>
+<body>
+<div layout:fragment="content">
+    <h2 class="mb-4"><i class="fas fa-cog me-2"></i>Settings</h2>
+
+    <div class="row g-4">
+        <!-- Application Mode -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white"><h5 class="mb-0">Application Mode</h5></div>
+                <div class="card-body">
+                    <form th:action="@{/settings/update-mode}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mode</label>
+                            <select name="mode" class="form-select">
+                                <option value="demo" th:selected="${config.mode == 'demo'}">Demo (Mock Data)</option>
+                                <option value="live" th:selected="${config.mode == 'live'}">Live (Real Cloud APIs)</option>
+                            </select>
+                            <div class="form-text">Demo mode uses simulated data. Live mode connects to real AWS/Azure accounts.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Mode</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Safety Settings -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white"><h5 class="mb-0">Safety Settings</h5></div>
+                <div class="card-body">
+                    <form th:action="@{/settings/update-safety}" method="post">
+                        <div class="form-check form-switch mb-3">
+                            <input type="hidden" name="dryRun" value="false">
+                            <input class="form-check-input" type="checkbox" name="dryRun" value="true"
+                                   th:checked="${config.safety.dryRun}" id="dryRun">
+                            <label class="form-check-label" for="dryRun">
+                                <strong>Dry Run Mode</strong> - Log actions without executing them
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input type="hidden" name="skipProduction" value="false">
+                            <input class="form-check-input" type="checkbox" name="skipProduction" value="true"
+                                   th:checked="${config.safety.skipProduction}" id="skipProd">
+                            <label class="form-check-label" for="skipProd">
+                                <strong>Skip Production</strong> - Never recommend changes to production resources
+                            </label>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input type="hidden" name="snapshotBeforeDelete" value="false">
+                            <input class="form-check-input" type="checkbox" name="snapshotBeforeDelete" value="true"
+                                   th:checked="${config.safety.snapshotBeforeDelete}" id="snapshotDel">
+                            <label class="form-check-label" for="snapshotDel">
+                                <strong>Snapshot Before Delete</strong> - Always take a backup snapshot before deleting
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Safety</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threshold Settings -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white"><h5 class="mb-0">Detection Thresholds</h5></div>
+                <div class="card-body">
+                    <form th:action="@{/settings/update-thresholds}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Idle CPU % Threshold</label>
+                                <input type="number" step="0.1" name="idleCpuPercent" class="form-control"
+                                       th:value="${config.thresholds.idleCpuPercent}">
+                                <div class="form-text">Resources below this CPU% are considered idle</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Idle Network MB/Day</label>
+                                <input type="number" step="0.1" name="idleNetworkMbPerDay" class="form-control"
+                                       th:value="${config.thresholds.idleNetworkMbPerDay}">
+                                <div class="form-text">Network threshold for idle detection</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">AWS Lookback (Days)</label>
+                                <input type="number" name="awsLookbackDays" class="form-control"
+                                       th:value="${config.thresholds.awsLookbackDays}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Azure Lookback (Days)</label>
+                                <input type="number" name="azureLookbackDays" class="form-control"
+                                       th:value="${config.thresholds.azureLookbackDays}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Orphaned Volume (Days)</label>
+                                <input type="number" name="orphanedVolumeDays" class="form-control"
+                                       th:value="${config.thresholds.orphanedVolumeDays}">
+                                <div class="form-text">Unattached volumes older than this are flagged</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Idle DB Connections</label>
+                                <input type="number" name="idleDbConnections" class="form-control"
+                                       th:value="${config.thresholds.idleDbConnections}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Idle LB Requests/Week</label>
+                                <input type="number" name="idleLbRequestsPerWeek" class="form-control"
+                                       th:value="${config.thresholds.idleLbRequestsPerWeek}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">Oversized Utilization %</label>
+                                <input type="number" step="0.1" name="oversizedUtilizationPercent" class="form-control"
+                                       th:value="${config.thresholds.oversizedUtilizationPercent}">
+                                <div class="form-text">Below this % = oversized (but not idle)</div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Update Thresholds</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

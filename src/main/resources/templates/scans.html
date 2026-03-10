@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Scan History</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-history me-2"></i>Scan History</h2>
+        <button class="btn btn-success" onclick="triggerScan()">
+            <i class="fas fa-sync-alt me-1"></i>Run New Scan
+        </button>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Status</th>
+                            <th>Type</th>
+                            <th>Resources Scanned</th>
+                            <th>Recommendations</th>
+                            <th>Potential Savings</th>
+                            <th>Started</th>
+                            <th>Completed</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="scan : ${scans}">
+                            <td th:text="${scan.id}">#</td>
+                            <td>
+                                <span class="badge" th:classappend="'bg-' + ${scan.status.badgeColor}"
+                                      th:text="${scan.status.displayName}">Completed</span>
+                            </td>
+                            <td><span class="badge bg-info" th:text="${scan.scanType ?: 'manual'}">demo</span></td>
+                            <td th:text="${scan.resourcesScanned ?: '-'}">0</td>
+                            <td th:text="${scan.recommendationsGenerated ?: '-'}">0</td>
+                            <td>
+                                <strong class="text-success"
+                                        th:if="${scan.totalPotentialSavings != null}"
+                                        th:text="'$' + ${#numbers.formatDecimal(scan.totalPotentialSavings, 1, 'COMMA', 2, 'POINT')}">$0</strong>
+                                <span th:if="${scan.totalPotentialSavings == null}">-</span>
+                            </td>
+                            <td>
+                                <small th:text="${scan.startedAt != null} ? ${#temporals.format(scan.startedAt, 'yyyy-MM-dd HH:mm:ss')} : '-'">-</small>
+                            </td>
+                            <td>
+                                <small th:text="${scan.completedAt != null} ? ${#temporals.format(scan.completedAt, 'yyyy-MM-dd HH:mm:ss')} : '-'">-</small>
+                            </td>
+                            <td>
+                                <small th:if="${scan.startedAt != null && scan.completedAt != null}"
+                                       th:text="${#temporals.format(scan.completedAt, 'ss')} - ${#temporals.format(scan.startedAt, 'ss')} + 's'">-</small>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(scans)}">
+                            <td colspan="9" class="text-center text-muted py-4">No scans yet. Click "Run New Scan" to start.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(scans)}">
+        <div class="card border-0 shadow-sm mt-4" th:if="${scans[0].errorMessage != null}">
+            <div class="card-header bg-danger text-white"><h5 class="mb-0">Last Error</h5></div>
+            <div class="card-body">
+                <pre class="mb-0" th:text="${scans[0].errorMessage}">Error message</pre>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

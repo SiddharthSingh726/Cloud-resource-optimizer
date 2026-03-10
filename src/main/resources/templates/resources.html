@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Resources</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-server me-2"></i>Cloud Resources</h2>
+        <div>
+            <span class="badge bg-secondary fs-6" th:text="${resourceCount} + ' resources'">0 resources</span>
+            <span class="badge bg-primary fs-6" th:text="'Total: $' + ${#numbers.formatDecimal(totalCost, 1, 'COMMA', 2, 'POINT')} + '/mo'">$0/mo</span>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/resources}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Provider</label>
+                    <select name="provider" class="form-select form-select-sm">
+                        <option value="">All Providers</option>
+                        <option value="AWS" th:selected="${filterProvider == 'AWS'}">AWS</option>
+                        <option value="AZURE" th:selected="${filterProvider == 'AZURE'}">Azure</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Environment</label>
+                    <select name="env" class="form-select form-select-sm">
+                        <option value="">All</option>
+                        <option value="production" th:selected="${filterEnv == 'production'}">Production</option>
+                        <option value="staging" th:selected="${filterEnv == 'staging'}">Staging</option>
+                        <option value="development" th:selected="${filterEnv == 'development'}">Development</option>
+                        <option value="testing" th:selected="${filterEnv == 'testing'}">Testing</option>
+                        <option value="unknown" th:selected="${filterEnv == 'unknown'}">Unknown</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-filter me-1"></i>Filter</button>
+                </div>
+                <div class="col-md-2">
+                    <a th:href="@{/resources}" class="btn btn-outline-secondary btn-sm w-100">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resources Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Provider</th>
+                            <th>Type</th>
+                            <th>Region</th>
+                            <th>Instance Type</th>
+                            <th>Environment</th>
+                            <th>CPU %</th>
+                            <th>Network MB/d</th>
+                            <th>Monthly Cost</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${resources}">
+                            <td>
+                                <strong th:text="${r.resourceName}">name</strong>
+                                <br><small class="text-muted" style="font-size:0.7rem;" th:text="${#strings.abbreviate(r.resourceId, 35)}">id</small>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${r.provider.name() == 'AWS'} ? 'bg-warning text-dark' : 'bg-primary'"
+                                      th:text="${r.provider}">AWS</span>
+                            </td>
+                            <td><small th:text="${r.resourceType.displayName}">EC2</small></td>
+                            <td><small th:text="${r.region}">us-east-1</small></td>
+                            <td><small th:text="${r.instanceType}">t3.medium</small></td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${r.environment == 'production'} ? 'bg-danger' : (${r.environment == 'staging'} ? 'bg-warning text-dark' : (${r.environment == 'development'} ? 'bg-info' : 'bg-secondary'))"
+                                      th:text="${r.environment}">dev</span>
+                            </td>
+                            <td>
+                                <span th:if="${r.cpuUtilization != null}">
+                                    <span th:classappend="${r.cpuUtilization < 5} ? 'text-danger fw-bold' : (${r.cpuUtilization < 20} ? 'text-warning' : 'text-success')"
+                                          th:text="${#numbers.formatDecimal(r.cpuUtilization, 1, 1)} + '%'">0%</span>
+                                </span>
+                                <span th:if="${r.cpuUtilization == null}" class="text-muted">-</span>
+                            </td>
+                            <td>
+                                <span th:if="${r.networkMbPerDay != null}"
+                                      th:text="${#numbers.formatDecimal(r.networkMbPerDay, 1, 1)}">0</span>
+                                <span th:if="${r.networkMbPerDay == null}" class="text-muted">-</span>
+                            </td>
+                            <td>
+                                <strong th:text="'$' + ${#numbers.formatDecimal(r.monthlyCost, 1, 'COMMA', 2, 'POINT')}">$0</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary" th:text="${r.status}">running</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(resources)}">
+                            <td colspan="10" class="text-center text-muted py-4">No resources found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h2>
+        <span class="badge bg-info fs-6" th:text="'Mode: ' + ${appMode}">Mode: demo</span>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm kpi-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Monthly Spend</h6>
+                            <h3 class="mb-0" th:text="'$' + ${#numbers.formatDecimal(totalMonthlyCost, 1, 'COMMA', 2, 'POINT')}">$0.00</h3>
+                        </div>
+                        <div class="kpi-icon bg-primary-subtle text-primary">
+                            <i class="fas fa-dollar-sign fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm kpi-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Potential Savings</h6>
+                            <h3 class="mb-0 text-success" th:text="'$' + ${#numbers.formatDecimal(potentialSavings, 1, 'COMMA', 2, 'POINT')}">$0.00</h3>
+                        </div>
+                        <div class="kpi-icon bg-success-subtle text-success">
+                            <i class="fas fa-piggy-bank fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm kpi-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Waste Percentage</h6>
+                            <h3 class="mb-0 text-danger" th:text="${wastePercent} + '%'">0%</h3>
+                        </div>
+                        <div class="kpi-icon bg-danger-subtle text-danger">
+                            <i class="fas fa-chart-pie fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm kpi-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total Resources</h6>
+                            <h3 class="mb-0" th:text="${totalResources}">0</h3>
+                            <small class="text-muted">
+                                <span class="text-warning" th:text="'AWS: ' + ${awsResources}">AWS: 0</span> |
+                                <span class="text-primary" th:text="'Azure: ' + ${azureResources}">Azure: 0</span>
+                            </small>
+                        </div>
+                        <div class="kpi-icon bg-warning-subtle text-warning">
+                            <i class="fas fa-server fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Cost Trend (Last 30 Days)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="costTrendChart" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Recommendations by Type</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="recTypeChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Resources by Type</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="resourceDistChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-cloud me-2"></i>Savings by Provider</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="savingsByProviderChart" height="180"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Recommendations Table -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Top Recommendations</h5>
+            <a th:href="@{/recommendations}" class="btn btn-outline-primary btn-sm">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Resource</th>
+                            <th>Provider</th>
+                            <th>Type</th>
+                            <th>Monthly Savings</th>
+                            <th>Risk</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="rec : ${topRecommendations}">
+                            <td>
+                                <strong th:text="${rec.resource.resourceName}">name</strong>
+                                <br><small class="text-muted" th:text="${rec.resource.resourceId}">id</small>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${rec.resource.provider.name() == 'AWS'} ? 'bg-warning text-dark' : 'bg-primary'"
+                                      th:text="${rec.resource.provider}">AWS</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'bg-' + ${rec.type.badgeColor}"
+                                      th:text="${rec.type.displayName}">Terminate</span>
+                            </td>
+                            <td>
+                                <strong class="text-success" th:text="'$' + ${#numbers.formatDecimal(rec.estimatedMonthlySavings, 1, 'COMMA', 2, 'POINT')}">$0</strong>
+                                <br><small class="text-muted" th:text="'~$' + ${#numbers.formatDecimal(rec.estimatedYearlySavings, 1, 'COMMA', 0, 'POINT')} + '/yr'">yr</small>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'bg-' + ${rec.riskLevel.badgeColor}"
+                                      th:text="${rec.riskLevel.displayName}">Low</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'bg-' + ${rec.status.badgeColor}"
+                                      th:text="${rec.status.displayName}">Pending</span>
+                            </td>
+                            <td>
+                                <form th:action="@{'/recommendations/' + ${rec.id} + '/approve'}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success"
+                                            th:disabled="${rec.status.name() != 'PENDING'}">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(topRecommendations)}">
+                            <td colspan="7" class="text-center text-muted py-4">No recommendations yet. Run a scan to generate recommendations.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+<script th:inline="javascript">
+    const costTrendData = /*[[${costTrendJson}]]*/ '{}';
+    const resourceDistData = /*[[${resourceDistJson}]]*/ '{}';
+    const recTypeData = /*[[${recTypeJson}]]*/ '{}';
+    const savingsByProviderData = /*[[${savingsByProviderJson}]]*/ '{}';
+
+    document.addEventListener('DOMContentLoaded', function() {
+        createCostTrendChart(JSON.parse(costTrendData));
+        createResourceDistChart(JSON.parse(resourceDistData));
+        createRecTypeChart(JSON.parse(recTypeData));
+        createSavingsByProviderChart(JSON.parse(savingsByProviderData));
+    });
+</script>
+</div>
+</body>
+</html>

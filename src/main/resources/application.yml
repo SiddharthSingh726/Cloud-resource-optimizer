@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: cloud-resource-optimizer
+  datasource:
+    url: jdbc:h2:file:./data/optimizer-db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+
+# Application-specific configuration
+app:
+  mode: demo # demo or live
+  thresholds:
+    idle-cpu-percent: 5.0
+    idle-network-mb-per-day: 5.0
+    aws-lookback-days: 14
+    azure-lookback-days: 4
+    orphaned-volume-days: 30
+    idle-db-connections: 0
+    idle-lb-requests-per-week: 100
+    oversized-utilization-percent: 20.0
+  scan:
+    schedule-cron: "0 0 6 * * *" # Daily at 6 AM
+    enabled: false
+  safety:
+    dry-run: true
+    skip-production: true
+    snapshot-before-delete: true
